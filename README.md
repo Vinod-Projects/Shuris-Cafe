@@ -15,7 +15,7 @@ In `js/config.js`: `mapUrl`, `instagram` and `fssai`. Each stays hidden on the s
 ## Change things
 
 - `js/config.js`: phone, email, address, hours, delivery terms, UPI.
-- `js/menu.js`: dishes and prices.
+- `js/menu.js`: dishes and prices. `SHURIS_OFFERS` holds the New Year discounts and cakes, which leave the site by themselves after `lastDay`.
 
 Restart the server after editing either file, because it checks prices itself.
 

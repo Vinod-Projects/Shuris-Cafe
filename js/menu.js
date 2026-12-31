@@ -104,21 +104,46 @@ window.SHURIS_MENU = [
   ]}
 ];
 
-/* Turns the list above into things that can be ordered. Used by the pages and by server.js.
+/* New Year offers, from the two posters. They leave the site by themselves after lastDay (Indian time).
+   discounts: percent off when the menu items come to more than "above" rupees, biggest first. Cakes get no discount and do not count towards it. */
+window.SHURIS_OFFERS = {
+  lastDay: '2027-01-01',
+  discounts: [{ above: 999, percent: 20 }, { above: 499, percent: 10 }],
+  cakes: { id: 'cakes', name: 'New Year cakes', sizes: ['½ kg', '1 kg'], gifts: ['free 500 ml cool drink', 'free 1 litre cool drink'], items: [
+    ['Pineapple Cake', 'veg', 349, 599],
+    ['Butterscotch Cake', 'veg', 349, 599],
+    ['Black Forest Cake', 'veg', 349, 599]
+  ]}
+};
+window.SHURIS_OFFERS_ON = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) <= window.SHURIS_OFFERS.lastDay;
+
+/* The automatic discount. Used by the cart and again by server.js, so both always agree. lines: [{ price, qty, cake }] */
+window.SHURIS_DISCOUNT = lines => {
+  const amount = lines.reduce((n, l) => n + (l.cake ? 0 : l.price * l.qty), 0);
+  const d = window.SHURIS_OFFERS_ON() && window.SHURIS_OFFERS.discounts.find(d => amount > d.above);
+  return d ? { amount, off: Math.round(amount * d.percent / 100), offer: `New Year offer, ${d.percent}% off` } : { amount, off: 0, offer: '' };
+};
+
+/* Turns the lists above into things that can be ordered. Used by the pages and by server.js.
    SHURIS_EDITS holds the changes made in the admin panel (prices, new and removed dishes). server.js adds it to the end of this file. */
 window.SHURIS_BUILD = () => {
   const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const edits = (window.SHURIS_EDITS || []).map(e => ({ ...e, added: !!e.added, removed: !!e.removed })), byItem = new Map(edits.map(e => [e.item, e]));
-  const rows = window.SHURIS_MENU.flatMap(s => [
+  const cakes = window.SHURIS_OFFERS.cakes, menu = [...(window.SHURIS_OFFERS_ON() ? [cakes] : []), ...window.SHURIS_MENU];
+  const rows = menu.flatMap(s => [
     ...s.items.map(([name, type, single, full]) => {
       const row = { item: `${s.id}-${slug(name)}`, section: s.id, name, type, single, full: full ?? null, added: false, removed: false };
       return { ...row, ...byItem.get(row.item) };
     }),
     ...edits.filter(e => e.added && e.section === s.id)]);
-  const sections = window.SHURIS_MENU.map(s => ({ id: s.id, name: s.name, items: rows.filter(r => r.section === s.id && !r.removed).map(({ item: id, name, type, single, full }) => {
+  const built = menu.map(s => ({ id: s.id, name: s.name, items: rows.filter(r => r.section === s.id && !r.removed).map(({ item: id, name, type, single, full }) => {
+    if (s === cakes) {
+      const size = (n, price) => ({ id: n ? id + '-large' : id, item: id, name: `${name} (${s.sizes[n]}) with ${s.gifts[n]}`, type, price, size: s.sizes[n], gift: s.gifts[n], cake: true });
+      return { id, name, type, sizes: [size(0, single), ...(full == null ? [] : [size(1, full)])] };
+    }
     const sizes = full == null ? [{ id, item: id, name, type, price: single, size: '' }]
       : [{ id, item: id, name: name + ' (Regular)', type, price: single, size: 'Regular' }, { id: id + '-large', item: id, name: name + ' (Large)', type, price: full, size: 'Large' }];
     return { id, name, type, sizes };
   }) })).filter(s => s.items.length);
-  return { sections, all: sections.flatMap(s => s.items.flatMap(i => i.sizes)), rows };
+  return { sections: built.filter(s => s.id !== cakes.id), cakes: built.find(s => s.id === cakes.id)?.items || [], all: built.flatMap(s => s.items.flatMap(i => i.sizes)), rows };
 };

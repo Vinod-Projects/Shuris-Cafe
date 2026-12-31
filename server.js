@@ -28,15 +28,17 @@ CREATE TABLE IF NOT EXISTS out_of_stock (item TEXT PRIMARY KEY, since TEXT NOT N
 CREATE TABLE IF NOT EXISTS menu_edits (item TEXT PRIMARY KEY, section TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
   single INTEGER NOT NULL, full INTEGER, added INTEGER NOT NULL, removed INTEGER NOT NULL, changed TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS visits (day TEXT, visitor TEXT, page TEXT, views INTEGER NOT NULL, PRIMARY KEY (day, visitor, page)) WITHOUT ROWID;`);
+// subtotal is before the New Year discount; total = subtotal - discount until the admin sets the final amount
+if (!db.prepare('PRAGMA table_info(orders)').all().some(c => c.name === 'discount')) db.exec("ALTER TABLE orders ADD COLUMN discount INTEGER NOT NULL DEFAULT 0; ALTER TABLE orders ADD COLUMN offer TEXT NOT NULL DEFAULT ''");
 const q = {
-  add: db.prepare('INSERT INTO orders (id,client_key,created,mode,status,times,items,subtotal,total,name,phone,address,pickup,note,pay) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),
+  add: db.prepare('INSERT INTO orders (id,client_key,created,mode,status,times,items,subtotal,total,name,phone,address,pickup,note,pay,discount,offer) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'),
   get: db.prepare('SELECT * FROM orders WHERE id=?'),
   byKey: db.prepare('SELECT * FROM orders WHERE client_key=?'),
   active: db.prepare("SELECT * FROM orders WHERE status NOT IN ('done','cancelled') ORDER BY created"),
   between: db.prepare('SELECT * FROM orders WHERE created>=? AND created<? ORDER BY created DESC'),
   lastNo: db.prepare("SELECT MAX(CAST(substr(id,10) AS INTEGER)) n FROM orders WHERE id GLOB ? AND id NOT GLOB 'SHU_*_*_*'"),
   retire: db.prepare("UPDATE orders SET id=id||'_'||strftime('%Y',created,'+330 minutes') WHERE id GLOB ? AND id NOT GLOB 'SHU_*_*_*' AND created<?"),
-  change: db.prepare('UPDATE orders SET mode=?, items=?, subtotal=?, total=?, name=?, phone=?, address=?, pickup=?, note=?, pay=?, edited=? WHERE id=?'),
+  change: db.prepare('UPDATE orders SET mode=?, items=?, subtotal=?, total=?, name=?, phone=?, address=?, pickup=?, note=?, pay=?, discount=?, offer=?, edited=? WHERE id=?'),
   edits: db.prepare('SELECT item, section, name, type, single, full, added, removed FROM menu_edits ORDER BY rowid'),
   saveDish: db.prepare(`INSERT INTO menu_edits VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT (item) DO UPDATE SET
     name=excluded.name, type=excluded.type, single=excluded.single, full=excluded.full, removed=excluded.removed, changed=excluded.changed`),
@@ -68,7 +70,7 @@ function newId(now) {
 }
 
 /* What a customer can see with the order ID: no name, phone or address. */
-const forCustomer = o => ({ id: o.id, created: o.created, mode: o.mode, status: o.status, times: JSON.parse(o.times), items: JSON.parse(o.items), subtotal: o.subtotal, total: o.total, pickup: o.pickup, pay: o.pay, edited: o.edited });
+const forCustomer = o => ({ id: o.id, created: o.created, mode: o.mode, status: o.status, times: JSON.parse(o.times), items: JSON.parse(o.items), subtotal: o.subtotal, total: o.total, pickup: o.pickup, pay: o.pay, edited: o.edited, discount: o.discount, offer: o.offer });
 const forAdmin = o => ({ ...forCustomer(o), name: o.name, phone: o.phone, address: o.address, note: o.note });
 
 const clock = h => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
@@ -93,7 +95,7 @@ function saveDish(b) {
   const rows = box.window.SHURIS_BUILD().rows, old = b.item == null ? null : rows.find(r => r.item === b.item);
   if (b.item != null && !old) throw new Bad(400, 'That dish is not on the menu. Reload the page.');
   const section = old ? old.section : b.section;
-  if (!old && !box.window.SHURIS_MENU.some(s => s.id === section)) throw new Bad(400, 'Choose a part of the menu.');
+  if (!old && ![...box.window.SHURIS_MENU, ...(box.window.SHURIS_OFFERS_ON() ? [box.window.SHURIS_OFFERS.cakes] : [])].some(s => s.id === section)) throw new Bad(400, 'Choose a part of the menu.');
   const name = text(b.name, 60, 'the dish name', true).replace(/\s+/g, ' '), type = b.type;
   if (/[<>"`\\]/.test(name)) throw new Bad(400, 'Leave out < > " ` and \\ from the dish name.');
   if (!['veg', 'egg', 'nonveg'].includes(type)) throw new Bad(400, 'Choose veg, egg or non-veg.');
@@ -130,8 +132,10 @@ function readOrder(b) {
   if (!/^[6-9]\d{9}$/.test(phone)) throw new Bad(400, 'Enter a 10-digit mobile number.');
   const subtotal = items.reduce((n, i) => n + (i.price || 0) * i.qty, 0), unpriced = items.some(i => i.price == null);
   if (delivery && !unpriced && subtotal < CONFIG.minOrder) throw new Bad(400, `The minimum for delivery is ₹${CONFIG.minOrder}.`);
-  return [JSON.stringify(items), subtotal, unpriced ? null : subtotal, text(b.name, 80, 'your name', true), phone,
-    delivery ? text(b.address, 400, 'your address', true) : '', delivery ? '' : pickupTime(b.time), text(b.note, 300, 'your note'), pay];
+  const deal = box.window.SHURIS_DISCOUNT(b.items.map(i => ({ ...DISHES.get(i.id), qty: i.qty }))), total = subtotal - deal.off;
+  if (b.total !== undefined && b.total !== total) throw new Bad(400, `The total is now ₹${total}. Reload the page to see why. Your cart is kept.`);   // an offer ended while the page was open
+  return [JSON.stringify(items), subtotal, unpriced ? null : total, text(b.name, 80, 'your name', true), phone,
+    delivery ? text(b.address, 400, 'your address', true) : '', delivery ? '' : pickupTime(b.time), text(b.note, 300, 'your note'), pay, deal.off, deal.offer];
 }
 
 function createOrder(b) {

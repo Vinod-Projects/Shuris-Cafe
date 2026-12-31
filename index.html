@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="/images/app-apple.png" /><meta name="apple-mobile-web-app-title" content="Shuri’s" />
   <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css?v=1" />
+  <link rel="stylesheet" href="/css/style.css?v=2" />
 </head>
 <body>
   <a class="skip" href="#menu">Skip to the menu</a>
@@ -22,6 +22,7 @@
     <div class="wrap header__in">
       <a class="logo" href="#top" aria-label="Shuri’s Cafe, top of page"><img src="/images/wordmark.svg" alt="" width="152" height="56" /></a>
       <nav class="nav" id="nav" aria-label="Main">
+        <a href="#offers" data-offers hidden>New Year offers</a>
         <a href="#menu">Menu</a>
         <a href="#order">How to order</a>
         <a href="#book">Book a table</a>
@@ -47,12 +48,26 @@
             <p>Eat in, pick up or get it delivered. <span data-free></span></p>
             <div class="actions">
               <a class="btn btn--main" href="#menu">Order from the menu</a>
+              <a class="btn btn--gold" href="#offers" data-offers hidden>New Year offers</a>
               <a class="btn btn--line" href="#book">Book a table</a>
             </div>
           </div>
         </div>
       </div>
       <img class="hero__beans" src="/images/bean-pile.svg" alt="" width="1600" height="260" />
+    </section>
+
+    <section class="offers" id="offers" data-offers hidden>
+      <div class="wrap">
+        <h2>New Year offers</h2>
+        <p>The discount comes off in your cart by itself, with no code. It covers everything on the menu except the cakes. <span id="offerEnds"></span></p>
+        <ul class="deals" id="deals"></ul>
+        <div id="cakes" hidden>
+          <h3>New Year cakes, with a free cool drink</h3>
+          <p>Eggless. Pre-order now and choose your day in the cart.</p>
+          <ul class="cakes" id="cakeList"></ul>
+        </div>
+      </div>
     </section>
 
     <section class="star" id="star" hidden>
@@ -181,7 +196,9 @@
     <p id="empty">Your cart is empty. Add something from the menu to start.</p>
     <form id="checkout" class="form">
       <ul class="lines" id="lines"></ul>
+      <p class="offline" id="offLine" hidden><span id="offName"></span><b id="off"></b></p>
       <p class="total"><span>Total</span><b id="total"></b></p>
+      <p class="free" id="nextDeal" hidden></p>
       <button class="btn btn--line" id="editItems" type="button">Add more items</button>
       <fieldset class="seg">
         <legend class="sr">Delivery or takeaway</legend>
@@ -196,6 +213,7 @@
         <p class="hint" data-show="deliveryNote" hidden></p>
       </div>
       <label id="forTakeaway"><span>Pickup time<span id="pickupHours"></span></span><input name="time" type="time" /></label>
+      <label id="forCake" hidden>Day you want the cake<input name="day" type="date" /></label>
       <label>Cooking or delivery note (optional)<input name="note" maxlength="260" /></label>
       <fieldset class="seg" id="payChoice" hidden>
         <legend class="sr">How would you like to pay?</legend>
@@ -218,11 +236,11 @@
   </dialog>
   <p class="sr" id="live" role="status"></p>
 
-  <script src="/js/config.js?v=1"></script>
-  <script src="/js/menu.js?v=1"></script>
-  <script src="/js/art.js?v=1"></script>
-  <script src="/js/common.js?v=1"></script>
-  <script src="/js/app.js?v=1"></script>
-  <script src="/js/install.js?v=1"></script>
+  <script src="/js/config.js?v=2"></script>
+  <script src="/js/menu.js?v=2"></script>
+  <script src="/js/art.js?v=2"></script>
+  <script src="/js/common.js?v=2"></script>
+  <script src="/js/app.js?v=2"></script>
+  <script src="/js/install.js?v=2"></script>
 </body>
 </html>
