@@ -51,8 +51,13 @@ Never delete or overwrite `/docker/shuris/data`: it holds the orders.
 
 ## Backups
 
-`backup.sh` saves a checked copy of the orders in `/docker/shuris/backups` and keeps the last 30. To run it daily at 4:30 am Indian time, on the server (UTC clock):
+The server saves a checked copy of the orders every day at 4:30 am Indian time in `/docker/shuris/backups` and keeps the last 30.
+`deploy/backup.sh` does it, started by `/etc/cron.d/shuris-backup`; `backup.log` in that folder shows each run. Run `/docker/shuris/backup.sh` to make one now.
+The copies are on the same server, so keep some elsewhere too.
 
-    chmod +x /docker/shuris/backup.sh
-    echo '0 23 * * * root /docker/shuris/backup.sh >> /docker/shuris/backups/backup.log 2>&1' > /etc/cron.d/shuris-backup
-    mkdir -p /docker/shuris/backups
+To restore one, on the server (this replaces all current orders):
+
+    cd /docker/shuris && docker compose stop
+    mkdir -p before-restore && mv data/orders.db* before-restore/
+    gunzip -c backups/orders-YYYY-MM-DD.db.gz > data/orders.db && chown 1000:1000 data/orders.db
+    docker compose start
