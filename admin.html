@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin | Shuri’s Cafe</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#735837" /><meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=1" />
+</head>
+<body>
+  <header class="header"><div class="wrap header__in"><a class="logo" href="/" aria-label="Shuri’s Cafe, home"><img src="/images/wordmark.svg" alt="" width="152" height="56" /></a><button class="btn btn--line" id="logout" type="button" hidden>Sign out</button></div></header>
+  <main class="page wrap">
+    <form id="login" class="form login" hidden>
+      <h1>Admin</h1>
+      <label>Password<input id="pw" type="password" required autocomplete="current-password" /></label>
+      <button class="btn btn--main" type="submit">Sign in</button>
+    </form>
+    <p class="error" id="err" role="alert" hidden></p>
+    <div id="board" hidden>
+      <div class="board__head"><h1>Orders</h1>
+        <div class="seg" id="show" role="group" aria-label="What to show"><button type="button" data-v="active" aria-pressed="true">Active now</button><button type="button" data-v="dates" aria-pressed="false">By date</button><button type="button" data-v="visits" aria-pressed="false">Visitors</button><button type="button" data-v="menu" aria-pressed="false">Menu</button></div></div>
+      <div id="dates" class="dates" hidden>
+        <label>From<input id="from" type="date" /></label>
+        <label>To<input id="to" type="date" /></label>
+        <div class="actions"><button class="btn btn--line" type="button" data-days="0,0">Today</button><button class="btn btn--line" type="button" data-days="1,1">Yesterday</button><button class="btn btn--line" type="button" data-days="6,0">Last 7 days</button></div>
+      </div>
+      <p class="sum" id="sum" role="status" hidden></p>
+      <p id="none" hidden></p>
+      <div id="tickets"></div>
+      <div id="visits" hidden></div>
+      <div id="stock" hidden>
+        <p class="sum" id="outCount" role="status"></p>
+        <p class="hint">Switch a dish off when it runs out. Customers see "Out of stock" within a minute and cannot order it. It stays off until you switch it on again.</p>
+        <button class="btn btn--main" id="addDish" type="button">Add a new dish</button>
+        <label class="stock__find">Find a dish<input id="findDish" type="search" autocomplete="off" /></label>
+        <div id="stockList"></div>
+      </div>
+    </div>
+  </main>
+  <dialog class="cart" id="dish" aria-labelledby="dishTitle">
+    <div class="cart__head"><h2 id="dishTitle"></h2><button class="btn btn--line" id="closeDish" type="button">Close</button></div>
+    <form id="dishForm" class="form">
+      <label id="forSection">Part of the menu<select name="section"></select></label>
+      <label id="forName">Dish name<input name="name" required maxlength="60" autocomplete="off" /></label>
+      <fieldset class="seg" id="forType">
+        <legend class="sr">Veg, egg or non-veg</legend>
+        <label><input type="radio" name="type" value="veg" required /><span>Veg</span></label>
+        <label><input type="radio" name="type" value="egg" /><span>Egg</span></label>
+        <label><input type="radio" name="type" value="nonveg" /><span>Non-veg</span></label>
+      </fieldset>
+      <label><span id="singleLabel">Price in rupees (regular, if it has two sizes)</span><input name="single" type="number" min="1" max="100000" step="1" inputmode="numeric" required /></label>
+      <label id="forFull">Large price in rupees (leave empty if it has one size)<input name="full" type="number" min="1" max="100000" step="1" inputmode="numeric" /></label>
+      <p class="error" id="dishError" role="alert" hidden></p>
+      <button class="btn btn--main" id="saveDish" type="submit">Save</button>
+      <button class="btn btn--text" id="removeDish" type="button">Remove from the menu</button>
+    </form>
+  </dialog>
+  <script src="/js/config.js?v=1"></script><script src="/js/menu.js?v=1"></script><script src="/js/common.js?v=1"></script><script src="/js/admin.js?v=1"></script>
+</body>
+</html>

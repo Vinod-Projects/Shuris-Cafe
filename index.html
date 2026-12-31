@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shuri’s Cafe | Coffee, pizzas, burgers, momos and shakes</title>
+  <meta name="description" content="Coffee, pizzas, burgers, sandwiches, momos and milkshakes from Shuri’s Cafe. Order for delivery or takeaway, track your order, or book a table. Open every day, 10 am to 10 pm." />
+  <meta name="theme-color" content="#735837" />
+  <meta property="og:title" content="Shuri’s Cafe" />
+  <meta property="og:description" content="Coffee, pizzas, burgers, momos and milkshakes. Order for delivery or takeaway, or book a table." />
+  <meta property="og:image" content="https://shuris.vjsolutions.tech/images/app-512.png" />
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/images/app-apple.png" /><meta name="apple-mobile-web-app-title" content="Shuri’s" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css?v=1" />
+</head>
+<body>
+  <a class="skip" href="#menu">Skip to the menu</a>
+  <header class="header" id="top">
+    <div class="wrap header__in">
+      <a class="logo" href="#top" aria-label="Shuri’s Cafe, top of page"><img src="/images/wordmark.svg" alt="" width="152" height="56" /></a>
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="#menu">Menu</a>
+        <a href="#order">How to order</a>
+        <a href="#book">Book a table</a>
+        <a href="/track">Track order</a>
+        <a href="#contact">Contact</a>
+        <button class="nav__app" data-install type="button" hidden>Install our app</button>
+      </nav>
+      <button class="btn btn--main" data-open-cart type="button">Cart <span data-count>0</span></button>
+      <button class="btn btn--line menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Site links">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="wrap">
+        <img class="hero__mark" src="/images/wordmark.svg" alt="Shuri’s" width="2063" height="760" fetchpriority="high" />
+        <div class="hero__row">
+          <h1>Coffee, pizzas, burgers, momos and shakes</h1>
+          <div class="hero__text">
+            <p class="open" id="openNow"></p>
+            <p>Eat in, pick up or get it delivered. <span data-free></span></p>
+            <div class="actions">
+              <a class="btn btn--main" href="#menu">Order from the menu</a>
+              <a class="btn btn--line" href="#book">Book a table</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <img class="hero__beans" src="/images/bean-pile.svg" alt="" width="1600" height="260" />
+    </section>
+
+    <section class="star" id="star" hidden>
+      <div class="wrap star__in">
+        <div id="starArt"></div>
+        <div>
+          <h2 id="starName"></h2>
+          <p>The coffee with our name on it, served cold.</p>
+        </div>
+        <div class="star__buy"><b class="price" id="starPrice"></b><span class="ctl" id="starCtl"></span></div>
+      </div>
+    </section>
+
+    <section class="menu" id="menu">
+      <div class="wrap">
+        <div class="menu__head">
+          <h2>The menu</h2>
+          <div class="tools">
+            <label class="search"><span class="sr">Search dishes</span><input id="search" type="search" placeholder="Search, like paneer or mocha" autocomplete="off" /></label>
+            <div class="seg" id="filter" role="group" aria-label="Show dishes">
+              <button type="button" data-f="all" aria-pressed="true">All</button>
+              <button type="button" data-f="veg" aria-pressed="false"><i class="mark veg"></i>Veg</button>
+              <button type="button" data-f="egg" aria-pressed="false" hidden><i class="mark egg"></i>Egg</button>
+              <button type="button" data-f="nonveg" aria-pressed="false"><i class="mark nonveg"></i>Non-veg</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <nav class="jump" aria-label="Menu sections"><div class="wrap" id="jump"></div></nav>
+      <div class="wrap">
+        <div id="list"></div>
+        <p class="none" id="none" role="status" hidden>No dish matches that. Try a shorter word or show all dishes.</p>
+      </div>
+    </section>
+
+    <section class="order" id="order">
+      <div class="wrap">
+        <h2>How to order</h2>
+        <ol class="steps">
+          <li><h3>Fill your cart</h3><p>Add what you like, then choose delivery or takeaway.</p></li>
+          <li><h3>Send it to us</h3><p>You get an order ID. Send the order on WhatsApp with one tap, and we confirm it there.</p></li>
+          <li><h3>Track and pay</h3><p><a href="/track">Follow your order</a> with its ID. <span id="payHow"></span></p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="book" id="book">
+      <div class="wrap book__in">
+        <div>
+          <img src="/images/logo-beans.svg" alt="" width="640" height="470" loading="lazy" />
+          <h2>Book a table or plan a party</h2>
+          <p>Tell us the day and how many people are coming. We will reply on WhatsApp to confirm.</p>
+        </div>
+        <form id="enquiry" class="form">
+          <fieldset class="seg">
+            <legend class="sr">What do you need?</legend>
+            <label><input type="radio" name="kind" value="Table booking" checked /><span>Table</span></label>
+            <label><input type="radio" name="kind" value="Party booking" /><span>Party</span></label>
+          </fieldset>
+          <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
+          <div class="row">
+            <label>Date<input name="date" type="date" required /></label>
+            <label>Time<input name="time" type="time" required /></label>
+            <label>People<input name="people" type="number" min="1" max="500" inputmode="numeric" required /></label>
+          </div>
+          <label>Anything else (optional)<textarea name="note" rows="3" maxlength="400"></textarea></label>
+          <button class="btn btn--main" type="submit">Send on WhatsApp</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <h2>Contact</h2>
+        <dl class="facts">
+          <div><dt>Phone and WhatsApp</dt><dd><a data-tel data-tel-label hidden></a></dd></div>
+          <div data-need="email" hidden><dt>Email</dt><dd><a id="mail" data-show="email"></a></dd></div>
+          <div data-need="hours" hidden><dt>Open</dt><dd data-show="hours"></dd></div>
+          <div data-need="address" hidden><dt>Address</dt><dd><span data-show="address"></span> <a data-href="mapUrl" target="_blank" rel="noopener" hidden>Open in Maps</a></dd></div>
+          <div data-need="instagram" hidden><dt>Instagram</dt><dd><a data-href="instagram" target="_blank" rel="noopener" hidden>Follow us</a></dd></div>
+        </dl>
+        <a class="btn btn--line" id="chat" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap">
+    <p>© <span id="year">2026</span> Shuri’s Cafe</p>
+    <p data-need="fssai" hidden>FSSAI licence <span data-show="fssai"></span></p>
+    <p>Tech partner: <a href="https://vjsolutions.tech/" target="_blank" rel="noopener">VJ Solutions</a></p>
+  </div></footer>
+
+  <button class="cartbar" id="cartbar" data-open-cart type="button" hidden><span id="barText"></span><b>View cart</b></button>
+
+  <dialog class="cart" id="cart" aria-labelledby="cartTitle">
+    <div class="cart__head"><h2 id="cartTitle">Your cart</h2><button class="btn btn--line" id="closeCart" type="button">Close</button></div>
+    <div class="placed" id="placed" hidden>
+      <p>Your order ID</p>
+      <p class="orderid" id="placedId"></p>
+      <p>Send it to us on WhatsApp so we can confirm it with you.</p>
+      <p class="closed" data-closed hidden></p>
+      <a class="btn btn--main" id="placedWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <a class="btn btn--line" id="placedTrack">Track this order</a>
+      <button class="btn btn--line" id="moreItems" type="button">Change this order</button>
+      <p class="hint" id="moreHint"></p>
+      <div class="upi" id="later" hidden>
+        <h3 id="laterTitle"></h3>
+        <p id="laterText"></p>
+        <button class="btn btn--line" id="payNow" type="button">Pay by UPI now instead</button>
+      </div>
+      <div class="upi" id="upi" hidden>
+        <h3>Pay by UPI</h3>
+        <p>Amount: <b id="upiAmt"></b></p>
+        <p class="hint" id="payNote"></p>
+        <div id="qr"></div>
+        <p>UPI ID: <b data-show="upiId"></b></p>
+        <div class="actions"><a class="btn btn--line" id="upiLink">Open UPI app</a><button class="btn btn--line" id="copyUpi" type="button">Copy UPI ID</button></div>
+        <button class="btn btn--line" id="payDoor" type="button">Pay on delivery instead</button>
+      </div>
+      <p class="error" id="payError" role="alert" hidden></p>
+    </div>
+    <div class="placed" id="editing" hidden>
+      <p>You are changing order <b id="editId"></b>. Press Update order to save.</p>
+      <button class="btn btn--line" id="stopEdit" type="button">Keep the order as it was</button>
+    </div>
+    <p id="empty">Your cart is empty. Add something from the menu to start.</p>
+    <form id="checkout" class="form">
+      <ul class="lines" id="lines"></ul>
+      <p class="total"><span>Total</span><b id="total"></b></p>
+      <button class="btn btn--line" id="editItems" type="button">Add more items</button>
+      <fieldset class="seg">
+        <legend class="sr">Delivery or takeaway</legend>
+        <label><input type="radio" name="mode" value="Delivery" checked /><span>Delivery</span></label>
+        <label><input type="radio" name="mode" value="Takeaway" /><span>Takeaway</span></label>
+      </fieldset>
+      <label>Your name<input name="name" required maxlength="80" autocomplete="name" /></label>
+      <label>Mobile number<input name="phone" type="tel" required maxlength="20" autocomplete="tel" /></label>
+      <div id="forDelivery">
+        <label>Delivery address<textarea name="address" rows="2" maxlength="400" autocomplete="street-address"></textarea></label>
+        <p class="free" id="freeNote" hidden></p>
+        <p class="hint" data-show="deliveryNote" hidden></p>
+      </div>
+      <label id="forTakeaway"><span>Pickup time<span id="pickupHours"></span></span><input name="time" type="time" /></label>
+      <label>Cooking or delivery note (optional)<input name="note" maxlength="260" /></label>
+      <fieldset class="seg" id="payChoice" hidden>
+        <legend class="sr">How would you like to pay?</legend>
+        <label><input type="radio" name="pay" value="now" /><span>Pay now by UPI</span></label>
+        <label><input type="radio" name="pay" value="later" checked /><span data-pay-later>Pay on delivery</span></label>
+      </fieldset>
+      <p id="payOnly" hidden><b data-pay-later></b></p>
+      <div class="error" id="formError" role="alert" hidden><p id="errorText"></p><a id="waInstead" target="_blank" rel="noopener" hidden>Send this order on WhatsApp instead</a></div>
+      <p class="closed" data-closed role="status" hidden></p>
+      <button class="btn btn--main" id="place" type="submit">Place order</button>
+      <button class="btn btn--text" id="clear" type="button">Empty the cart</button>
+    </form>
+  </dialog>
+  <dialog class="install" id="install" aria-labelledby="installTitle">
+    <h2 id="installTitle">Install our app</h2>
+    <p>It is free, takes a few seconds and needs no app store.</p>
+    <ol id="installSteps"></ol>
+    <p class="hint">Already installed? Open Shuri’s from your home screen.</p>
+    <button class="btn btn--main" id="closeInstall" type="button">Close</button>
+  </dialog>
+  <p class="sr" id="live" role="status"></p>
+
+  <script src="/js/config.js?v=1"></script>
+  <script src="/js/menu.js?v=1"></script>
+  <script src="/js/art.js?v=1"></script>
+  <script src="/js/common.js?v=1"></script>
+  <script src="/js/app.js?v=1"></script>
+  <script src="/js/install.js?v=1"></script>
+</body>
+</html>

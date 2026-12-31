@@ -1,0 +1,9 @@
+{
+  "name": "shuris-cafe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website, order tracking and kitchen page for Shuri’s Cafe",
+  "main": "server.js",
+  "scripts": { "start": "node --env-file-if-exists=.env server.js" },
+  "engines": { "node": ">=22.13" }
+}
